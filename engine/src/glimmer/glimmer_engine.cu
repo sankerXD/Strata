@@ -1108,7 +1108,7 @@ struct GlimmerEngine::Impl {
     bool prof_ops = false;
     bool prof_rounds = false;
     bool tap_pinned = false;           // Auto-enabled on dual-GPU without P2P (zero user env vars!)
-    bool enable_kv_flash_fp32 = false; // Auto-enabled on Turing/Volta/Pascal (sm < 8.0)
+    bool enable_kv_flash_fp32 = true; // The attention dispatch checks sm_major < 8 per device.
     bool enable_sm61_dp4a = false;     // Auto-enabled on Pascal (sm_61) / Volta (sm_70)
     int kv_resident_layers = kGlimmerGlobalLayers; // 0..13 global NoPE layers in VRAM; rest host-mapped
     bool allow_sm61_dp4a(const DeviceWorkspace& w) const {
@@ -1564,8 +1564,6 @@ struct GlimmerEngine::Impl {
         // Auto-enable pre-Ampere (Turing / Volta / Pascal) optimal paths out of the box (zero env vars).
         if (const char* e = std::getenv("GLIMMER_KV_FLASH_FP32"); e && *e) {
             enable_kv_flash_fp32 = (std::atoi(e) != 0);
-        } else {
-            enable_kv_flash_fp32 = (preq.sm_major < 8);
         }
         if (const char* e = std::getenv("GLIMMER_SM61_DP4A"); e && *e) {
             enable_sm61_dp4a = (std::atoi(e) != 0);
